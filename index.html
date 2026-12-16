@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار قواعد البيانات - بصمة BIS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #0f3d4c;
+            --primary-teal: #176b87;
+            --accent-gold: #e09f3e;
+            --bg-light: #f0f6f8;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #e6f2f5 0%, #f8fafc 50%, #e0eff3 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header-container {
+            text-align: center;
+            margin-bottom: 25px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .logo-wrapper {
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            padding: 5px;
+            background: linear-gradient(135deg, var(--primary-teal), var(--accent-gold));
+            box-shadow: 0 10px 25px rgba(15, 61, 76, 0.18);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .logo-wrapper:hover {
+            transform: scale(1.06) rotate(2deg);
+        }
+
+        .logo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            background: #fff;
+        }
+
+        .signature {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            letter-spacing: 0.5px;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 6px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(23, 107, 135, 0.2);
+        }
+
+        .signature span {
+            color: var(--accent-gold);
+        }
+
+        .quiz-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 750px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(15, 61, 76, 0.1);
+            padding: 35px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(23, 107, 135, 0.1);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 700;
+            color: var(--primary-teal);
+            font-size: 0.95rem;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-teal), var(--accent-gold));
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-box {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .slide-out {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        .slide-in {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+
+        .chapter-badge {
+            display: inline-block;
+            background: #e0f2fe;
+            color: var(--primary-dark);
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            text-align: right;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #f0f9ff;
+            border-color: var(--primary-teal);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(23, 107, 135, 0.08);
+        }
+
+        .option-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--primary-dark);
+            color: #fff;
+            font-weight: 700;
+            margin-left: 15px;
+            flex-shrink: 0;
+            transition: background 0.25s ease;
+        }
+
+        .option-btn:hover:not(:disabled) .option-letter {
+            background: var(--accent-gold);
+        }
+
+        .option-btn.correct {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: #14532d;
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--correct-border);
+        }
+
+        .option-btn.wrong {
+            background: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: #7f1d1d;
+        }
+
+        .option-btn.wrong .option-letter {
+            background: var(--wrong-border);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .controls {
+            margin-top: 28px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-teal));
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(15, 61, 76, 0.2);
+        }
+
+        .next-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(15, 61, 76, 0.3);
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-teal));
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 12px 30px rgba(23, 107, 135, 0.25);
+            border: 5px solid var(--accent-gold);
+        }
+
+        .score-number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .score-total {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        .result-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+
+        .result-msg {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+        }
+
+        .restart-btn {
+            background: var(--accent-gold);
+            color: #fff;
+            border: none;
+            padding: 13px 34px;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(224, 159, 62, 0.35);
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .quiz-container { padding: 22px; }
+            .question-text { font-size: 1.12rem; }
+            .option-btn { font-size: 0.95rem; padding: 12px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-container">
+        <div class="logo-wrapper">
+            <img src="2383.jpg" alt="شعار بصمة - BIS" onerror="this.src='https://via.placeholder.com/150/0f3d4c/ffffff?text=BIS+Logo'">
+        </div>
+        <div class="signature"> << <span> Py Eng.Karim Hany </span> >> </div>
+    </header>
+
+    <main class="quiz-container">
+        <div id="quiz-area">
+            <div class="progress-header">
+                <span id="question-counter">السؤال 1 من 30</span>
+                <span id="score-tracker">الدرجة: 0</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="question-box" id="question-box">
+                <span class="chapter-badge" id="chapter-badge">الباب الأول</span>
+                <h2 class="question-text" id="question-text">جاري تحميل السؤال...</h2>
+                <div class="options-list" id="options-list"></div>
+            </div>
+
+            <div class="controls">
+                <button class="next-btn" id="next-btn" onclick="nextQuestion()">السؤال التالي ⬅</button>
+            </div>
+        </div>
+
+        <div class="result-screen" id="result-screen">
+            <div class="score-circle">
+                <span class="score-number" id="final-score">0</span>
+                <span class="score-total">من 30</span>
+            </div>
+            <h2 class="result-title" id="result-title">أحسنت!</h2>
+            <p class="result-msg" id="result-msg">لقد أنهيت اختبار المحاضرات الثلاث الأولى في قواعد البيانات.</p>
+            <button class="restart-btn" onclick="restartQuiz()">إعادة الاختبار من جديد ↻</button>
+        </div>
+    </main>
+
+    <script>
+        const questions = [
+            {
+                chapter: "المحاضرة الأولى: المفاهيم الأساسية",
+                q: "ما هو التعريف الدقيق للبيانات (Data) في علم قواعد البيانات؟",
+                options: [
+                    "معلومات تمت معالجتها وتنسيقها في تقارير نهائية",
+                    "حقائق خام مرتبطة بكائن واقعي في الحياة مثل الاسم والعمر والطول",
+                    "مجموعة من الجداول المترابطة منطقياً داخل الحاسب",
+                    "البرامج التي تتحكم في استرجاع المعلومات وحمايتها"
+                ],
+                answer: 1
+            },
+            {
+                chapter: "المحاضرة الأولى: المفاهيم الأساسية",
+                q: "أي مما يلي يُعد وصفاً لأحد خصائص شيء ما (كائن) في حالة معينة مثل لون السيارة أو رقم الرحلة؟",
+                options: [
+                    "نظام إدارة قواعد البيانات (DBMS)",
+                    "قاموس البيانات (Data Dictionary)",
+                    "عنصر البيانات (Data Element)",
+                    "التحويل البيني (Mapping)"
+                ],
+                answer: 2
+            },
+            {
+                chapter: "المحاضرة الأولى: المفاهيم الأساسية",
+                q: "تُعرّف قاعدة البيانات (Database) بأنها:",
+                options: [
+                    "مجموعة من عناصر البيانات المنظمة والمكتملة والمترابطة منطقياً مع بعضها البعض",
+                    "حقائق عشوائية غير مرتبة تقتصر على الأرقام والنصوص فقط",
+                    "نظام التشغيل المسؤول عن إدارة العتاد الفيزيائي للحاسب",
+                    "مجموعة من الطابعات والأجهزة الطرفية المتصلة بالشبكة"
+                ],
+                answer: 0
+            },
+            {
+                chapter: "المحاضرة الأولى: المفاهيم الأساسية",
+                q: "بمقارنة قواعد البيانات الإلكترونية بالورقية، أي العبارات التالية صحيحة؟",
+                options: [
+                    "قواعد البيانات الورقية أسهل في تعديل هيكلية الجدول والحقول",
+                    "قواعد البيانات الإلكترونية تعاني من بطء شديد في البحث والاستعلام",
+                    "قواعد البيانات الورقية تتيح إعادة ترتيب البيانات تلقائياً بسهولة",
+                    "قواعد البيانات الإلكترونية توفر سهولة فائقة في التخزين والنسخ الاحتياطي والنقل"
+                ],
+                answer: 3
+            },
+            {
+                chapter: "المحاضرة الأولى: نظم إدارة قواعد البيانات",
+                q: "يُنظر إلى نظام إدارة قواعد البيانات (DBMS) من حيث طبيعة دوره على أنه:",
+                options: [
+                    "مكون مادي (Hardware) لتخزين النسخ الاحتياطية",
+                    "حلقة وصل أو واجهة بينية (Interface) بين المستخدمين وقاعدة البيانات الفيزيائية",
+                    "مجموعة القوانين والتعليمات الإدارية الموثقة على الورق",
+                    "الموظف المسؤول عن إدخال البيانات اليومية في الاستقبال"
+                ],
+                answer: 1
+            },
+            {
+                chapter: "المحاضرة الأولى: نظم إدارة قواعد البيانات",
+                q: "أي من البرمجيات التالية لا يُعد من حزم برمجيات إدارة قواعد البيانات (DBMS) الواردة في المحاضرات؟",
+                options: [
+                    "PostgreSQL و MariaDB",
+                    "Oracle Database و SQLite",
+                    "Adobe Photoshop و Windows",
+                    "IBM DB2 و Teradata"
+                ],
+                answer: 2
+            },
+            {
+                chapter: "المحاضرة الأولى: وظائف DBMS",
+                q: "ماذا يُقصد بوظيفة (Rollback) ضمن الوظائف العشر لأنظمة إدارة قواعد البيانات؟",
+                options: [
+                    "التراجع عن التعديلات التي أُجريت على البيانات القديمة",
+                    "فرز البيانات تصاعدياً أو تنازلياً بناءً على حقل معين",
+                    "تصميم واجهات ونماذج رسومية يتعامل معها المستخدم",
+                    "حذف السجلات التي لم تعد هناك حاجة إليها نهائياً"
+                ],
+                answer: 0
+            },
+            {
+                chapter: "المحاضرة الأولى: مزايا قواعد البيانات",
+                q: "كيف تحقق أنظمة قواعد البيانات مبدأ استقلالية البيانات (Data Independence)؟",
+                options: [
+                    "عن طريق منع مشاركة البيانات بين المستخدمين",
+                    "بزيادة تكرار البيانات في أكثر من ملف للرجوع إليها",
+                    "بالاعتماد على التدوين الورقي كنسخة احتياطية دائمة",
+                    "بوضع مواصفات البيانات في قواميس بيانات (Data Dictionaries) مستقلة عن البرامج"
+                ],
+                answer: 3
+            },
+            {
+                chapter: "المحاضرة الأولى: مزايا قواعد البيانات",
+                q: "ماذا تضم محتويات قاموس البيانات (Data Dictionary)؟",
+                options: [
+                    "أسماء الموظفين وكلمات المرور الخاصة بالشبكة فقط",
+                    "أسماء الحقول، نوع البيانات (عددي، نصي، تاريخ)، والقيم الصحيحة لها",
+                    "الأجهزة الطرفية والطابعات وأجهزة الاتصال",
+                    "التقارير المطبوعة والمراسلات الإدارية"
+                ],
+                answer: 1
+            },
+            {
+                chapter: "المحاضرة الأولى: مكونات نظام قاعدة البيانات",
+                q: "أي مما يلي يُعد من المكونات الخمسة الرئيسية لنظام قاعدة البيانات؟",
+                options: [
+                    "المكونات المادية، البرمجيات، المستخدمون، الإجراءات، والبيانات",
+                    "الشبكات السحابية، الذكاء الاصطناعي، المحاسبة، التسويق، والإدارة",
+                    "النصوص، الصور، الفيديو، الصوت، والملفات النصية",
+                    "الاستعلامات، التقارير، النماذج، الجداول، والفهارس"
+                ],
+                answer: 0
+            },
+            {
+                chapter: "المحاضرة الأولى: أدوار المستخدمين",
+                q: "من هو الشخص المسؤول عن إدارة البيئة العامة ونظام التشغيل ومنح الصلاحيات لاستخدام النظام وإدارة أجهزة التخزين؟",
+                options: [
+                    "مصمم قاعدة البيانات (Database Designer)",
+                    "المستخدم النهائي (End User)",
+                    "مدير النظام (System Administrator)",
+                    "مبرمج التطبيقات (Application Programmer)"
+                ],
+                answer: 2
+            },
+            {
+                chapter: "المحاضرة الأولى: أدوار المستخدمين",
+                q: "تحديد البيانات الواجب تخزينها، وتصميم قاعدة بيانات خالية من التكرار، وتوثيق عملية التصميم هي مهام:",
+                options: [
+                    "المستخدم العادي (Naive User)",
+                    "مدير النظام (System Administrator)",
+                    "محلل النظم المالي",
+                    "مصمم قاعدة البيانات (Database Designer)"
+                ],
+                answer: 3
+            },
+            {
+                chapter: "المحاضرة الأولى: أدوار المستخدمين",
+                q: "ما هو الدور الأساسي لـ (المستخدم النهائي - End User) في نظام قاعدة البيانات؟",
+                options: [
+                    "كتابة مترجمات لغة تعريف البيانات",
+                    "القيام بالعمل اليومي على النظام مثل الإدخال والحذف والتعديل وطباعة التقارير",
+                    "تحديد متطلبات قاعدة البيانات من العتاد والتجهيزات",
+                    "إدارة أنظمة التشغيل مثل Linux و Unix"
+                ],
+                answer: 1
+            },
+            {
+                chapter: "المحاضرة الأولى: مكونات النظام",
+                q: "ما هو أهم مكون في نظام قاعدة البيانات والذي يكون في صورته الأولى بدائياً ويلزم تحديد مكان وكيفية تخزينه؟",
+                options: [
+                    "البيانات (Data)",
+                    "الطابعات والطرفيات",
+                    "نظام التشغيل Windows",
+                    "واجهات المستخدم"
+                ],
+                answer: 0
+            },
+            {
+                chapter: "المحاضرة الثانية: DBMS vs DBS",
+                q: "ما هي المعادلة الصحيحة التي توضح الفرق بين نظام قاعدة البيانات (DBS) ونظام إدارتها (DBMS)؟",
+                options: [
+                    "DBMS = Database + Hardware",
+                    "DBS = Hardware + Operating System",
+                    "DBS = Database + Software / DBMS",
+                    "DBMS = DBS + End Users"
+                ],
+                answer: 2
+            },
+            {
+                chapter: "المحاضرة الثانية: DBMS vs DBS",
+                q: "يُطلق مصطلح (DBS - Data Base System) على:",
+                options: [
+                    "البرمجيات الجاهزة عامة الغرض فقط",
+                    "الأجهزة المادية والطابعات فقط",
+                    "قاموس البيانات دون الملفات الفعلية",
+                    "قاعدة البيانات ذاتها مضافاً إليها البرمجيات المستخدمة للوصول إليها ومعالجتها"
+                ],
+                answer: 3
+            },
+            {
+                chapter: "المحاضرة الثانية: التسلسل الهيكلي",
+                q: "في التسلسل الهيكلي لمرور البيانات والاستفسارات، أين يقع نظام إدارة قاعدة البيانات (DBMS)؟",
+                options: [
+                    "بعد قاعدة البيانات المخزنة مباشرة",
+                    "بين أنظمة التحديث والاتصال من جهة وأنظمة التشغيل من جهة أخرى",
+                    "قبل برامج التطبيقات ومصدر طلب المستخدم",
+                    "خارج هيكل النظام تماماً"
+                ],
+                answer: 1
+            },
+            {
+                chapter: "المحاضرة الثانية: التسلسل الهيكلي",
+                q: "ما هي الطبقة أو المرحلة الأولى التي يبدأ منها طلب واستعلام المستخدم في التسلسل الهيكلي؟",
+                options: [
+                    "برامج التطبيقات (Application Programs)",
+                    "أنظمة التشغيل (Operating Systems)",
+                    "قاعدة البيانات المخزنة (Database)",
+                    "نظام إدارة قاعدة البيانات (DBMS)"
+                ],
+                answer: 0
+            },
+            {
+                chapter: "المحاضرة الثانية: الوظائف الأساسية لـ DBMS",
+                q: "تتمثل الوظائف الأساسية الثلاث لـ DBMS في:",
+                options: [
+                    "النسخ، اللصق، والطباعة",
+                    "التشغيل، الإيقاف، والصيانة",
+                    "التعريف (Defining)، الإنشاء (Constructing)، والمعالجة (Manipulation)",
+                    "التشفير، الضغط، والنقل الشبكي"
+                ],
+                answer: 2
+            },
+            {
+                chapter: "المحاضرة الثانية: الوظائف الأساسية لـ DBMS",
+                q: "أي من العمليات الفرعية التالية تتبع وظيفة (المعالجة - Manipulation) في نظام DBMS؟",
+                options: [
+                    "تحديد أنواع البيانات والحقول والروابط لأول مرة",
+                    "التنفيذ الفعلي لهيكل القاعدة على وسائط التخزين",
+                    "شراء الأجهزة المادية وتوصيل الشبكات",
+                    "الاستفسار (Querying)، التحديث (Updating)، واستخراج التقارير (Reporting)"
+                ],
+                answer: 3
+            },
+            {
+                chapter: "المحاضرة الثانية: RDBMS",
+                q: "أي من البرامج التالية يُصنف ضمن نظم قواعد البيانات الارتباطية (RDBMS) الأكثر استخداماً؟",
+                options: [
+                    "Visual FoxPro و Paradox و Informix",
+                    "Microsoft Word و Excel",
+                    "Linux و Unix",
+                    "CorelDraw و Illustrator"
+                ],
+                answer: 0
+            },
+            {
+                chapter: "المحاضرة الثالثة: طبقات بيئة العمل",
+                q: "يتفاعل المستخدمون مع بيئة عمل قاعدة البيانات من خلال كم طبقة متتالية؟",
+                options: [
+                    "طبقتين فقط",
+                    "4 طبقات متفاعلة",
+                    "7 طبقات شبكية",
+                    "3 طبقات منفصلة"
+                ],
+                answer: 1
+            },
+            {
+                chapter: "المحاضرة الثالثة: طبقات بيئة العمل",
+                q: "إلى أي قطاعين وظيفيين تنقسم طبقة نظام إدارة قاعدة البيانات (DBMS) في بيئة العمل؟",
+                options: [
+                    "قطاع الأجهزة المادية وقطاع الشبكات",
+                    "قطاع المستخدمين العاديين وقطاع المتخصصين",
+                    "قطاع معالجة الاستفسارات والتطبيقات، وقطاع الوصول إلى البيانات المخزونة",
+                    "قطاع التدوين الورقي وقطاع التدوين الإلكتروني"
+                ],
+                answer: 2
+            },
+            {
+                chapter: "المحاضرة الثالثة: طبقات بيئة العمل",
+                q: "تتكون طبقة البيانات المخزونة (Stored Data) - وهي آخر طبقة تتعامل مع نظام التشغيل - من شقين هما:",
+                options: [
+                    "المستخدمون والتطبيقات",
+                    "أنظمة التشغيل والبرامج المساعدة",
+                    "الشاشات والتقارير المطبوعة",
+                    "ملفات البيانات (Data Files) وقاموس البيانات (Data Dictionary)"
+                ],
+                answer: 3
+            },
+            {
+                chapter: "المحاضرة الثالثة: فئات المستخدمين",
+                q: "موظفو الاستقبال والصرافون الذين يتعاملون مع النظام عبر تطبيقات جاهزة بشاشات سهلة دون تخصص تقني يُصنفون كـ:",
+                options: [
+                    "مستخدمين عاديين (Naive Users)",
+                    "مديري قواعد بيانات (DBA)",
+                    "مبرمجي تطبيقات (Application Programmers)",
+                    "مستخدمين أخصائيين (Sophisticated End Users)"
+                ],
+                answer: 0
+            },
+            {
+                chapter: "المحاضرة الثالثة: فئات المستخدمين",
+                q: "ما الذي يميز (الأخصائيين - Sophisticated End Users) عن المستخدمين العاديين؟",
+                options: [
+                    "يتعاملون فقط مع النماذج الورقية",
+                    "يستخدمون لغات استعلام معقدة (Complex Queries) للوصول للبيانات وتحليلها دون كتابة برامج كاملة",
+                    "هم المسؤولون عن صيانة الطابعات وأجهزة الاتصال",
+                    "يكتبون نظم التشغيل من الصفر"
+                ],
+                answer: 1
+            },
+            {
+                chapter: "المحاضرة الثالثة: مهام DBA",
+                q: "عندما يعد مدير قاعدة البيانات (DBA) المخطط الأصلي للقاعدة، ما البرنامج الذي يترجم هذه التعريفات ليحفظها في قاموس البيانات؟",
+                options: [
+                    "نظام التشغيل (OS)",
+                    "متصفح الإنترنت (Web Browser)",
+                    "مترجم لغة تعريف البيانات (DDL Compiler)",
+                    "برنامج معالجة النصوص"
+                ],
+                answer: 2
+            },
+            {
+                chapter: "المحاضرة الثالثة: لغات تعريف البيانات",
+                q: "ما هي اللغة التي تُستخدم لتعريف المنظور المنطقي (Logical Schema) لقاعدة البيانات؟",
+                options: [
+                    "لغة تعريف التخزين (SDL)",
+                    "لغة تعريف تشكيلات البيانات (VDL)",
+                    "لغة البرمجة المرئية (VB)",
+                    "لغة تعريف البيانات (DDL - Data Definition Language)"
+                ],
+                answer: 3
+            },
+            {
+                chapter: "المحاضرة الثالثة: لغات تعريف البيانات",
+                q: "تُستخدم لغة تعريف التخزين (SDL) في تعريف:",
+                options: [
+                    "المنظور الداخلي المادي لهيكل قاعدة البيانات (Physical Schema)",
+                    "وجهات النظر المختلفة للمستخدمين في المستوى الخارجي",
+                    "واجهة المستخدم الرسومية للتطبيقات",
+                    "صلاحيات الدخول وكلمات المرور"
+                ],
+                answer: 0
+            },
+            {
+                chapter: "المحاضرة الثالثة: لغات تعريف البيانات",
+                q: "أي لغة تُستخدم لتحديد وجهات النظر (Views) في المستوى الخارجي والتحويل البيني (Mapping) بينه وبين المنظور المنطقي؟",
+                options: [
+                    "DDL",
+                    "VDL (View Definition Language)",
+                    "SDL",
+                    "HTML"
+                ],
+                answer: 1
+            }
+        ];
+
+        const arabicLetters = ["أ", "ب", "ج", "د"];
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionBox = document.getElementById("question-box");
+        const chapterBadge = document.getElementById("chapter-badge");
+        const questionText = document.getElementById("question-text");
+        const optionsList = document.getElementById("options-list");
+        const nextBtn = document.getElementById("next-btn");
+        const questionCounter = document.getElementById("question-counter");
+        const scoreTracker = document.getElementById("score-tracker");
+        const progressFill = document.getElementById("progress-fill");
+
+        function loadQuestion() {
+            answered = false;
+            nextBtn.classList.remove("visible");
+
+            const currentQ = questions[currentIndex];
+            questionCounter.textContent = `السؤال ${currentIndex + 1} من ${questions.length}`;
+            progressFill.style.width = `${((currentIndex) / questions.length) * 100}%`;
+
+            chapterBadge.textContent = currentQ.chapter;
+            questionText.textContent = currentQ.q;
+
+            optionsList.innerHTML = "";
+            currentQ.options.forEach((optText, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerHTML = `
+                    <span class="option-letter">${arabicLetters[idx]}</span>
+                    <span>${optText}</span>
+                `;
+                btn.onclick = () => selectAnswer(idx, btn);
+                optionsList.appendChild(btn);
+            });
+
+            if (currentIndex === questions.length - 1) {
+                nextBtn.textContent = "عرض النتيجة النهائية 🏆";
+            } else {
+                nextBtn.textContent = "السؤال التالي ⬅";
+            }
+        }
+
+        function selectAnswer(selectedIndex, selectedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const correctIndex = questions[currentIndex].answer;
+            const allButtons = optionsList.querySelectorAll(".option-btn");
+
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === correctIndex) {
+                    btn.classList.add("correct");
+                }
+            });
+
+            if (selectedIndex === correctIndex) {
+                score++;
+                scoreTracker.textContent = `الدرجة: ${score}`;
+            } else {
+                selectedBtn.classList.add("wrong");
+            }
+
+            nextBtn.classList.add("visible");
+        }
+
+        function nextQuestion() {
+            questionBox.classList.add("slide-out");
+
+            setTimeout(() => {
+                currentIndex++;
+                if (currentIndex < questions.length) {
+                    loadQuestion();
+                    questionBox.classList.remove("slide-out");
+                    questionBox.classList.add("slide-in");
+
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            questionBox.classList.remove("slide-in");
+                        });
+                    });
+                } else {
+                    showResults();
+                }
+            }, 320);
+        }
+
+        function showResults() {
+            progressFill.style.width = "100%";
+            document.getElementById("quiz-area").style.display = "none";
+            const resultScreen = document.getElementById("result-screen");
+            resultScreen.style.display = "block";
+
+            document.getElementById("final-score").textContent = score;
+            const titleEl = document.getElementById("result-title");
+            const msgEl = document.getElementById("result-msg");
+
+            if (score >= 27) {
+                titleEl.textContent = "ممتاز جداً! أداء استثنائي 🌟";
+                msgEl.textContent = "إلمامك بالمحاضرات الثلاث الأولى رائع للغاية، بالتوفيق في مادة قواعد البيانات!";
+            } else if (score >= 20) {
+                titleEl.textContent = "جيد جداً! 👏";
+                msgEl.textContent = "نتيجة مميزة، يمكنك مراجعة الأسئلة التي أخطأت بها للوصول للدرجة النهائية.";
+            } else {
+                titleEl.textContent = "محاولة جيدة، استمر في المراجعة 💪";
+                msgEl.textContent = "راجع ملخص المحاضرات مرة أخرى وأعد المحاولة لترسيخ المعلومات.";
+            }
+        }
+
+        function restartQuiz() {
+            currentIndex = 0;
+            score = 0;
+            scoreTracker.textContent = "الدرجة: 0";
+            document.getElementById("result-screen").style.display = "none";
+            document.getElementById("quiz-area").style.display = "block";
+            questionBox.classList.remove("slide-out", "slide-in");
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
